@@ -1,2 +1,16 @@
+[project]
+name = "netrarakshak"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "pillow",
+    "numpy",
+    "reportlab",
+    "httpx",
+]
+
 [tool.vercel]
 entrypoint = "src.netrarakshak.web.app:app"
