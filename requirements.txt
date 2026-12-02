@@ -3,21 +3,10 @@
 #   uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 #   (or pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126)
 
-torch==2.14.1+cu126
-torchvision==0.29.1+cu126
-opencv-python-headless==5.1.0.95
-numpy==2.4.6
-pandas==3.1.2
-scikit-learn==1.9.1
-matplotlib==3.11.2
-pillow==13.0.0
-kaggle==2.2.5
-six==1.17.0
-fastapi==0.165.0
-uvicorn==0.55.0
-python-multipart==0.0.34
-reportlab==5.1.2
-httpx==0.29.0
 fastapi
 uvicorn
 python-multipart
+pillow
+numpy
+reportlab
+httpx
