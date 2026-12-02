@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+data/raw/
+data/processed/
+models/*.pt
+models/*.pth
+artifacts/
+*.log
+.kaggle/

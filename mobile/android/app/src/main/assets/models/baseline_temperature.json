@@ -1,0 +1,40 @@
+{
+  "checkpoint_key": "baseline",
+  "checkpoint_epoch": 17,
+  "calibration_method": "temperature_scaling",
+  "fitted_on": "data/processed/val.csv",
+  "val_samples": 505,
+  "val_class_counts": {
+    "0: No DR": 257,
+    "1: Mild NPDR": 48,
+    "2: Moderate NPDR": 134,
+    "3: Severe NPDR": 26,
+    "4: Proliferative DR": 40
+  },
+  "temperature": 0.686791,
+  "n_bins": 15,
+  "metrics": {
+    "val_nll_before": 0.587562,
+    "val_nll_after": 0.540086,
+    "val_ece_before": 0.094981,
+    "val_ece_after": 0.035642,
+    "val_brier_before": 0.297044,
+    "val_brier_after": 0.283103
+  },
+  "validation_confidence_diagnostics": {
+    "correct_mean_max_score": 0.8481,
+    "incorrect_mean_max_score": 0.6426,
+    "correct_mean_margin": 0.7543,
+    "incorrect_mean_margin": 0.4063,
+    "correct_mean_norm_entropy": 0.2899,
+    "incorrect_mean_norm_entropy": 0.523,
+    "minority_3_4_min_max_score": 0.2294,
+    "minority_3_4_median_max_score": 0.7004,
+    "minority_3_4_max_norm_entropy": 0.9899
+  },
+  "limitations": [
+    "Scalar temperature scaling was fitted on 505 validation samples only; Severe NPDR (n=26) and Proliferative DR (n=40) have small validation sample sizes.",
+    "Temperature scaling adjusts global softmax sharpness (NLL/ECE) without altering class rank order or fixing minority-class recall.",
+    "Temperature-scaled scores remain statistical model outputs and are NOT calibrated probabilities of clinical correctness."
+  ]
+}

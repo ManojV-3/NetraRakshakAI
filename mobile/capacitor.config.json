@@ -1,0 +1,12 @@
+{
+  "appId": "ai.netrarakshak.offline",
+  "appName": "NetraRakshak AI",
+  "webDir": "../src/netrarakshak/web/static",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "manifest_version": "1.0.0",
+  "export_version": "2026.12.02-1",
+  "project": "NetraRakshak AI",
+  "disclaimer": "AI screening output only \u2014 NOT a medical diagnosis.",
+  "class_mapping": {
+    "0": "No DR",
+    "1": "Mild NPDR",
+    "2": "Moderate NPDR",
+    "3": "Severe NPDR",
+    "4": "Proliferative DR"
+  },
+  "binary_classification": {
+    "formula_multiclass": "P(DR) = P(1) + P(2) + P(3) + P(4); P(No DR) = P(0)",
+    "stage1_binary_enabled": true,
+    "validated_thresholds": {
+      "no_dr_upper": 0.25,
+      "dr_detected_lower": 0.48,
+      "uncertain_band": [
+        0.25,
+        0.48
+      ],
+      "multiclass_dr_mass_caution_threshold": 0.6
+    },
+    "threshold_selection_source": "data/processed/val.csv (n=505; test.csv untouched during selection)"
+  },
+  "calibration": {
+    "method": "temperature_scaling",
+    "temperature": 0.686791,
+    "fitted_on": "data/processed/val.csv"
+  },
+  "gradcam": {
+    "target_layer": "features[-1]",
+    "feature_shape": [
+      1,
+      1280,
+      7,
+      7
+    ],
+    "method": "gradient_weighted_cam"
+  },
+  "models": {
+    "stage2_multiclass": {
+      "architecture": "efficientnet_b0",
+      "epoch": 17,
+      "pytorch_checkpoint": "models/best_model.pt",
+      "pytorch_sha256": "1332ec2b9ec3ba524eef9c87887cb38d6f9b2f821bbb9dd85b05bd6ece5aadeb",
+      "pytorch_bytes": 25460015,
+      "onnx_path": "mobile/android/app/src/main/assets/models/netrarakshak_effb0_stage2.onnx",
+      "onnx_sha256": "9966ec02ec2fb5a7654955cbcdc2af4bad5c902faa0a7fb9d8173df1c34c5e2f",
+      "onnx_bytes": 16046442,
+      "head_weights_path": "mobile/android/app/src/main/assets/models/netrarakshak_effb0_head_weights.json",
+      "head_weights_sha256": "38b73fbfdf9678348d77064d894df7e9cac9e69f518b416bfef00e6b33d1f804",
+      "preprocessing": {
+        "image_size": [
+          224,
+          224
+        ],
+        "color_space": "RGB",
+        "resize_interpolation": "cv2.INTER_AREA",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "fundus_preprocess": "none",
+        "train_augmentation": {
+          "horizontal_flip_p": 0.5,
+          "vertical_flip_p": 0.5,
+          "rotation_degrees": 15,
+          "color_jitter": {
+            "brightness": 0.15,
+            "contrast": 0.15,
+            "saturation": 0.1,
+            "hue": 0.02
+          }
+        }
+      },
+      "input_shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "input_layout": "NCHW",
+      "channel_order": "RGB",
+      "resize_method": "cv2.INTER_AREA"
+    },
+    "stage1_binary": {
+      "architecture": "efficientnet_b2",
+      "epoch": 8,
+      "pytorch_checkpoint": "artifacts/experiments/phase9_bin_effb2_sqcrop_300/checkpoint.pt",
+      "pytorch_sha256": "84783ce9c551270a542a2465f76aa7eb73a3daeb5f85c5b225e9a6b1eab75a2f",
+      "pytorch_bytes": 31266957,
+      "onnx_path": "mobile/android/app/src/main/assets/models/netrarakshak_effb2_stage1_binary.onnx",
+      "onnx_sha256": "68f1d8e182b5ff5cabfa0c7ddd00211b62fa7a437ca86967f3a41d8533571434",
+      "onnx_bytes": 30780291,
+      "preprocessing": {
+        "image_size": [
+          300,
+          300
+        ],
+        "color_space": "RGB",
+        "resize_interpolation": "cv2.INTER_AREA",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "fundus_preprocess": "square_crop",
+        "train_augmentation": {
+          "horizontal_flip_p": 0.5,
+          "vertical_flip_p": 0.5,
+          "rotation_degrees": 25,
+          "color_jitter": {
+            "brightness": 0.22,
+            "contrast": 0.22,
+            "saturation": 0.16,
+            "hue": 0.04
+          },
+          "random_resized_crop": {
+            "enabled": true,
+            "scale": [
+              0.85,
+              1.0
+            ],
+            "ratio": [
+              0.92,
+              1.08
+            ]
+          }
+        }
+      },
+      "input_shape": [
+        1,
+        3,
+        300,
+        300
+      ],
+      "input_layout": "NCHW",
+      "channel_order": "RGB",
+      "resize_method": "cv2.INTER_AREA"
+    }
+  },
+  "supported_runtimes": [
+    "Windows Local PyTorch (CPU/CUDA)",
+    "Android Local ONNX Runtime Mobile (CPU)"
+  ]
+}

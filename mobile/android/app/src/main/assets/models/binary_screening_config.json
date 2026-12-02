@@ -1,0 +1,28 @@
+{
+  "stage1_binary_checkpoint_key": "phase9_bin_effb2_sqcrop_300",
+  "stage1_binary_checkpoint_rel": "artifacts/experiments/phase9_bin_effb2_sqcrop_300/checkpoint.pt",
+  "stage1_architecture": "efficientnet_b2",
+  "stage1_input_size": [300, 300],
+  "stage1_fundus_preprocess": "square_crop",
+  "stage2_multiclass_default_key": "baseline",
+  "stage2_multiclass_improved_key": "phase9_multi_effb2_sqcrop_300",
+  "locked_on": "data/processed/val.csv (n=505; test.csv untouched during selection)",
+  "thresholds": {
+    "no_dr_upper": 0.25,
+    "dr_detected_lower": 0.48,
+    "uncertain_band": [0.25, 0.48],
+    "multiclass_dr_mass_caution_threshold": 0.60
+  },
+  "validation_selection_metrics": {
+    "binary_roc_auc": 0.9997,
+    "binary_pr_auc": 0.9997,
+    "at_0_50_sensitivity": 0.9960,
+    "at_0_50_specificity": 0.9922,
+    "at_0_50_fn": 1,
+    "at_0_50_fp": 2,
+    "at_0_48_sensitivity": 0.9960,
+    "at_0_48_specificity": 0.9922,
+    "warm_camera_shift_specificity": 0.9922,
+    "warm_camera_shift_sensitivity": 0.9919
+  }
+}

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b2540" />
+  <title>NetraRakshak AI — Bilateral Retinal Screening Platform</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Clinical Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary Sidebar Navigation">
+      <div class="sidebar-top">
+        <a href="#dashboard" class="brand" data-nav="dashboard" aria-label="NetraRakshak AI Dashboard">
+          <span class="brand-mark" aria-hidden="true">NR</span>
+          <span>
+            <span class="brand-name" data-i18n="app.brandName">NetraRakshak AI</span>
+            <span class="brand-sub" data-i18n="app.brandSub">Bilateral Retinal Screening</span>
+          </span>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" data-i18n-aria="nav.closeMenu" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace Sections">
+        <button type="button" class="nav-btn active" data-nav="dashboard" aria-current="page">
+          <span class="nav-ico" aria-hidden="true">⊞</span>
+          <span data-i18n="nav.dashboard">Dashboard</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="screening">
+          <span class="nav-ico" aria-hidden="true">◉</span>
+          <span data-i18n="nav.screening">New Screening</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="history">
+          <span class="nav-ico" aria-hidden="true">☰</span>
+          <span data-i18n="nav.history">Screening History</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="reports">
+          <span class="nav-ico" aria-hidden="true">📄</span>
+          <span data-i18n="nav.reports">Reports</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Workspace Main Area -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-open-btn" class="icon-btn mobile-only" data-i18n-aria="nav.openMenu" aria-label="Open navigation menu">☰</button>
+          <div>
+            <p class="topbar-eyebrow" data-i18n="app.topbarEyebrow">OPHTHALMOLOGY AI SCREENING WORKSPACE</p>
+            <h2 id="topbar-title" class="topbar-title" data-i18n="app.viewTitle.dashboard">Clinical Overview Dashboard</h2>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="connectivity-status-pill" class="sync-pill sync-online" role="status" aria-live="polite">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="connectivity-status-text">Online</span>
+            <button type="button" id="connectivity-retry-btn" class="btn btn-secondary btn-xs" hidden data-i18n="connectivity.retry">Retry</button>
+          </div>
+          <button type="button" id="pwa-install-btn" class="btn btn-secondary btn-sm" hidden data-i18n="connectivity.pwaInstall">Install App</button>
+          <div class="lang-switcher" role="group" data-i18n-aria="lang.label" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang-switch="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang-switch="kn" aria-pressed="false">ಕನ್ನಡ</button>
+          </div>
+          <button type="button" id="topbar-new-btn" class="btn btn-primary" data-nav="screening" data-i18n="nav.newScreeningBtn">
+            + New Screening
+          </button>
+        </div>
+      </header>
+
+      <div id="offline-global-banner" class="offline-banner" role="status" hidden>
+        <span id="offline-global-banner-text" data-i18n="connectivity.offlineBanner">Offline Mode — Screenings saved locally in encrypted browser storage and queued for automatic synchronisation when the server becomes reachable.</span>
+      </div>
+
+      <main class="main-content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active" aria-labelledby="dashboard-heading">
+          <div class="hero-card">
+            <div class="hero-copy">
+              <p class="eyebrow" data-i18n="dashboard.heroEyebrow">Bilateral Fundus AI · Independent Left (OS) &amp; Right (OD) Analysis</p>
+              <h1 id="dashboard-heading" data-i18n="dashboard.heroTitle">NetraRakshak AI Bilateral Retinal Screening</h1>
+              <p class="hero-lead" data-i18n="dashboard.heroLead">
+                Upload independent Left Eye (OS) and Right Eye (OD) retinal photographs for dedicated binary DR detection,
+                five-class ICDR grading, technical image-quality evaluation, Grad-CAM explainability, and bilateral PDF reporting.
+              </p>
+              <div class="hero-actions">
+                <button type="button" id="start-screening-btn" class="btn btn-primary btn-lg" data-nav="screening" data-i18n="dashboard.startScreening">
+                  Start Bilateral Screening
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" data-nav="history" data-i18n="dashboard.viewHistory">
+                  View Screening History
+                </button>
+              </div>
+            </div>
+            <div class="hero-meta-grid">
+              <div class="meta-tile">
+                <span class="meta-label" data-i18n="dashboard.tile1Label">Stage-1 DR Detector</span>
+                <strong class="meta-value">EfficientNet-B2</strong>
+                <span class="meta-note" data-i18n="dashboard.tile1Note">300×300 square-crop · Held-out AUC 0.9975</span>
+              </div>
+              <div class="meta-tile">
+                <span class="meta-label" data-i18n="dashboard.tile2Label">Stage-2 Grading</span>
+                <strong class="meta-value" id="dash-active-ckpt">EfficientNet-B0</strong>
+                <span class="meta-note" data-i18n="dashboard.tile2Note">5-Class ICDR + Validation Temp Calibration</span>
+              </div>
+              <div class="meta-tile">
+                <span class="meta-label" data-i18n="dashboard.tile3Label">Eye Independence</span>
+                <strong class="meta-value" data-i18n="dashboard.tile3Value">OS ∥ OD Separate</strong>
+                <span class="meta-note" data-i18n="dashboard.tile3Note">Zero cross-eye pooling or inferred labels</span>
+              </div>
+              <div class="meta-tile">
+                <span class="meta-label" data-i18n="dashboard.tile4Label">Privacy &amp; Offline Vault</span>
+                <strong class="meta-value" data-i18n="dashboard.tile4Value">Encrypted IndexedDB</strong>
+                <span class="meta-note" data-i18n="dashboard.tile4Note">Images queued locally only until sync completes</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real KPI Strip -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="dashboard.kpiTotal">Total Screenings</span>
+              <strong id="kpi-total-screenings" class="kpi-value">0</strong>
+              <span class="kpi-sub" data-i18n="dashboard.kpiTotalSub">Recorded in local SQLite history</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="dashboard.kpiLeft">Left-Eye (OS) Analyses</span>
+              <strong id="kpi-left-analyses" class="kpi-value">0</strong>
+              <span class="kpi-sub" data-i18n="dashboard.kpiLeftSub">Completed independent OS runs</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label" data-i18n="dashboard.kpiRight">Right-Eye (OD) Analyses</span>
+              <strong id="kpi-right-analyses" class="kpi-value">0</strong>
+              <span class="kpi-sub" data-i18n="dashboard.kpiRightSub">Completed independent OD runs</span>
+            </article>
+            <article class="kpi-card kpi-warn">
+              <span class="kpi-label" data-i18n="dashboard.kpiAwaiting">Awaiting Review</span>
+              <strong id="kpi-awaiting-review" class="kpi-value">0</strong>
+              <span class="kpi-sub" data-i18n="dashboard.kpiAwaitingSub">DR suspected, uncertain, or partial</span>
+            </article>
+            <article class="kpi-card kpi-amber">
+              <span class="kpi-label" data-i18n="dashboard.kpiQaWarn">Image Quality Warnings</span>
+              <strong id="kpi-qa-warnings" class="kpi-value">0</strong>
+              <span class="kpi-sub" data-i18n="dashboard.kpiQaWarnSub">Flagged WARNING or Unsuitable</span>
+            </article>
+          </div>
+
+          <!-- Bilateral Completion Breakdown (Real DB Counts Only) -->
+          <div class="completion-strip card">
+            <div class="completion-item">
+              <span class="completion-label" data-i18n="dashboard.compComplete">Complete Bilateral Screenings</span>
+              <strong id="kpi-bilateral-complete" class="completion-value">0</strong>
+            </div>
+            <div class="completion-divider" aria-hidden="true"></div>
+            <div class="completion-item">
+              <span class="completion-label" data-i18n="dashboard.compSingle">Single-Eye Screenings</span>
+              <strong id="kpi-unilateral-count" class="completion-value">0</strong>
+            </div>
+            <div class="completion-divider" aria-hidden="true"></div>
+            <div class="completion-item">
+              <span class="completion-label" data-i18n="dashboard.compPartial">Partial / Failed Eye Runs</span>
+              <strong id="kpi-partial-failures" class="completion-value">0</strong>
+            </div>
+          </div>
+
+          <!-- Offline Queue & Sync Summary Card (Real IndexedDB Counts) -->
+          <article class="card offline-sync-card" id="dash-offline-sync-card">
+            <div class="card-head-row">
+              <div>
+                <h2 data-i18n="dashboard.offlineSectionTitle">Offline Capture &amp; Synchronisation Status</h2>
+                <span class="muted small-note" data-i18n="dashboard.offlineSectionSub">Live IndexedDB queue counts and server sync state (verified against backend)</span>
+              </div>
+              <div class="toolbar-actions">
+                <span id="off-last-sync" class="muted small-note">Last synced: Never synced in this browser</span>
+                <button type="button" id="dash-sync-now-btn" class="btn btn-primary btn-sm" data-i18n="dashboard.syncNowBtn">Sync Now</button>
+              </div>
+            </div>
+            <div class="offline-metrics-grid">
+              <div class="off-stat">
+                <span data-i18n="dashboard.offPendingTotal">Pending offline screenings</span>
+                <strong id="off-pending-total">0</strong>
+              </div>
+              <div class="off-stat">
+                <span data-i18n="dashboard.offAwaitingUpload">Records awaiting upload</span>
+                <strong id="off-awaiting-upload">0</strong>
+              </div>
+              <div class="off-stat">
+                <span data-i18n="dashboard.offImagesAwaiting">Images awaiting upload</span>
+                <strong id="off-images-awaiting">0</strong>
+              </div>
+              <div class="off-stat">
+                <span data-i18n="dashboard.offAwaitingAi">Records awaiting AI analysis</span>
+                <strong id="off-awaiting-ai">0</strong>
+              </div>
+              <div class="off-stat off-stat-ok">
+                <span data-i18n="dashboard.offSyncedCount">Successfully synchronised records</span>
+                <strong id="off-synced-count">0</strong>
+              </div>
+              <div class="off-stat off-stat-fail">
+                <span data-i18n="dashboard.offFailedCount">Failed synchronisation records</span>
+                <strong id="off-failed-count">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head-row">
+              <h2 data-i18n="dashboard.gradeDistTitle">Prediction Grade Distribution</h2>
+              <span class="muted small-note" data-i18n="dashboard.gradeDistSub">Actual analyzed eyes (0–4)</span>
+            </div>
+            <div id="dash-distribution-bars" class="prob-bars"></div>
+            <div id="dash-dist-empty" class="empty-state">
+              <p class="muted small-note" data-i18n="dashboard.gradeDistEmpty">No eye analyses recorded yet. Run a bilateral or single-eye screening to populate live grade statistics.</p>
+              <button type="button" class="btn btn-secondary btn-sm" data-nav="screening" data-i18n="dashboard.startFirstBtn">Start First Screening</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head-row">
+              <h2 data-i18n="dashboard.recentTitle">Recent Bilateral Screenings</h2>
+              <button type="button" class="btn btn-primary btn-sm" data-nav="screening" data-i18n="nav.newScreeningBtn">+ New Screening</button>
+            </div>
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="table.recordId">Record ID</th>
+                    <th data-i18n="table.date">Date</th>
+                    <th data-i18n="table.leftEye">Left Eye (OS)</th>
+                    <th data-i18n="table.rightEye">Right Eye (OD)</th>
+                    <th data-i18n="table.eyeQa">Eye QA (OS / OD)</th>
+                    <th data-i18n="table.status">Status</th>
+                    <th data-i18n="table.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-history-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head-row">
+              <div>
+                <h2 data-i18n="dashboard.cameraTitle">Camera-Wise Technical Image-Quality Tracking</h2>
+                <span class="muted small-note" data-i18n="dashboard.cameraSub">Computed strictly from persisted camera capture records (no synthetic counts).</span>
+              </div>
+              <span class="chip" data-i18n="dashboard.cameraChip">Actual Records Only</span>
+            </div>
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="table.cameraModel">Camera Model / Type</th>
+                    <th data-i18n="table.totalCaptured">Total Captured</th>
+                    <th data-i18n="table.good">GOOD</th>
+                    <th data-i18n="table.warning">WARNING</th>
+                    <th data-i18n="table.unsuitable">UNSUITABLE</th>
+                    <th data-i18n="table.recaptureRate">Recapture Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-camera-stats-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: NEW BILATERAL SCREENING & RESULTS -->
+        <section id="view-screening" class="view" aria-labelledby="screening-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="screening-heading" data-i18n="screening.title">New Bilateral Retinal Screening</h1>
+              <p class="muted" data-i18n="screening.subtitle">Upload Left Eye (OS), Right Eye (OD), or both images for independent AI analysis — or save encrypted offline drafts when disconnected.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="reset-all-btn" class="btn btn-secondary" data-i18n="screening.clearReset">Clear / Reset</button>
+            </div>
+          </div>
+
+          <div id="screening-error" class="alert-error" role="alert" hidden></div>
+          <div id="offline-draft-notice" class="callout callout-warn" role="status" hidden></div>
+
+          <!-- Patient / Record Info Card -->
+          <article class="card patient-card">
+            <div class="card-head-row">
+              <div>
+                <p class="eyebrow" data-i18n="screening.step1Eyebrow">STEP 1 · SCREENING RECORD METADATA</p>
+                <h2 data-i18n="screening.patientDetailsTitle">Patient &amp; Record Details</h2>
+              </div>
+              <span class="chip" data-i18n="screening.minimalPiiChip">Minimal PII · Optional Fields</span>
+            </div>
+            <div class="patient-form-grid">
+              <label class="form-field">
+                <span data-i18n="screening.patientId">Patient / Record ID</span>
+                <input type="text" id="patient-id-input" data-i18n-placeholder="screening.patientIdPlaceholder" placeholder="Auto-generated if blank (e.g. REC-1042)" maxlength="64" />
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.patientName">Patient Name (Optional)</span>
+                <input type="text" id="patient-name-input" data-i18n-placeholder="screening.patientNamePlaceholder" placeholder="Optional" maxlength="80" />
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.age">Age (Optional)</span>
+                <input type="number" id="patient-age-input" min="1" max="120" data-i18n-placeholder="screening.agePlaceholder" placeholder="Years" />
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.gender">Gender (Optional)</span>
+                <select id="patient-gender-input">
+                  <option value="" data-i18n="screening.genderUnspecified">Not specified</option>
+                  <option value="Female" data-i18n="screening.genderFemale">Female</option>
+                  <option value="Male" data-i18n="screening.genderMale">Male</option>
+                  <option value="Other" data-i18n="screening.genderOther">Other</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.screeningDate">Screening Date</span>
+                <input type="date" id="screening-date-input" />
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.cameraModel">Camera Model / Type (Optional)</span>
+                <input type="text" id="camera-model-input" list="camera-model-options" data-i18n-placeholder="screening.cameraModelPlaceholder" placeholder="e.g. Topcon TRC-NW8, Kowa VX-10" maxlength="80" />
+                <datalist id="camera-model-options">
+                  <option value="Topcon TRC-NW8"></option>
+                  <option value="Kowa VX-10 alpha"></option>
+                  <option value="Remidio FOP NM-10"></option>
+                  <option value="Canon CR-2 AF"></option>
+                  <option value="Zeiss Visucam 500"></option>
+                </datalist>
+              </label>
+              <label class="form-field form-field-wide">
+                <span data-i18n="screening.notes">Additional Clinical / Operator Notes (Optional)</span>
+                <input type="text" id="patient-notes-input" data-i18n-placeholder="screening.notesPlaceholder" placeholder="Dilation status or symptom context" maxlength="200" />
+              </label>
+            </div>
+            <label class="consent-row">
+              <input type="checkbox" id="patient-consent-input" />
+              <span data-i18n="screening.consentLabel">I confirm patient consent has been obtained for retinal photography, offline local storage (when disconnected), and AI screening evaluation.</span>
+            </label>
+          </article>
+
+          <!-- Independent Bilateral Upload Grid -->
+          <div class="bilateral-upload-grid">
+            <!-- LEFT EYE (OS) -->
+            <div class="eye-column">
+              <article class="card eye-upload-card eye-os">
+                <div class="eye-card-header">
+                  <div>
+                    <span class="eye-tag eye-tag-os" data-i18n="screening.leftTag">LEFT EYE (OS)</span>
+                    <h2 data-i18n="screening.leftTitle">Oculus Sinister Upload</h2>
+                  </div>
+                  <span id="left-upload-status" class="chip" data-i18n="screening.awaitingImage">Awaiting Image</span>
+                </div>
+
+                <div
+                  id="left-drop-zone"
+                  class="drop-zone"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Upload Left Eye (OS) retinal fundus image"
+                >
+                  <input id="left-file-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                  <div class="drop-zone-content" id="left-drop-placeholder">
+                    <div class="upload-icon" aria-hidden="true">↑</div>
+                    <p class="drop-title" data-i18n="screening.dropLeft">Drop Left Eye (OS) retinal image</p>
+                    <p class="muted" data-i18n="screening.dropHint">JPG, JPEG, PNG · max 15 MB</p>
+                    <button type="button" id="left-browse-btn" class="btn btn-secondary" data-i18n="screening.browseLeft">Browse Left Eye</button>
+                  </div>
+                  <div class="preview-wrapper" id="left-preview-wrapper" hidden>
+                    <div class="preview-viewport" id="left-preview-viewport">
+                      <img id="left-image-preview" alt="Left Eye (OS) retinal fundus preview" />
+                    </div>
+                    <div class="preview-meta">
+                      <span id="left-file-name" class="file-name"></span>
+                      <span id="left-file-info" class="muted"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="viewer-toolbar" id="left-viewer-controls" hidden>
+                  <div class="viewer-btn-group">
+                    <button type="button" id="left-zoom-out" class="btn btn-secondary btn-xs" title="Zoom out">−</button>
+                    <span id="left-zoom-label" class="zoom-readout">100%</span>
+                    <button type="button" id="left-zoom-in" class="btn btn-secondary btn-xs" title="Zoom in">+</button>
+                    <button type="button" id="left-rotate-left" class="btn btn-secondary btn-xs" title="Rotate 90° left">↺ 90°</button>
+                    <button type="button" id="left-rotate-right" class="btn btn-secondary btn-xs" title="Rotate 90° right">↻ 90°</button>
+                    <button type="button" id="left-fullscreen-btn" class="btn btn-secondary btn-xs" title="Full-screen preview" data-i18n="screening.fullscreen">⤢ Fullscreen</button>
+                  </div>
+                  <div class="viewer-btn-group">
+                    <button type="button" id="left-replace-only-btn" class="btn btn-secondary btn-xs" data-i18n="screening.replace">Replace</button>
+                    <button type="button" id="left-replace-btn" class="btn btn-secondary btn-xs" hidden data-i18n="screening.remove">Remove</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Smart Image-Quality Assistant (Left Eye OS) -->
+              <article class="card qa-assistant-card" id="left-qa-assistant" aria-live="polite">
+                <div class="qa-assistant-head">
+                  <div>
+                    <p class="eyebrow" data-i18n="screening.qaEyebrow">SMART IMAGE-QUALITY ASSISTANT</p>
+                    <h3 data-i18n="screening.leftQaTitle">LEFT EYE — IMAGE QUALITY</h3>
+                  </div>
+                  <span id="left-qa-badge" class="qa-badge qa-neutral" data-i18n="screening.notUploaded">Not Uploaded</span>
+                </div>
+                <p id="left-qa-summary" class="muted small-note" data-i18n="screening.qaSummaryLeft">
+                  Upload a Left Eye (OS) fundus image to run automated blur, brightness, contrast, field-of-view, and validity checks.
+                </p>
+                <div id="left-qa-body" hidden>
+                  <div class="table-wrap">
+                    <table class="metrics-table qa-param-table">
+                      <thead>
+                        <tr>
+                          <th data-i18n="screening.qaParamCol">Quality Parameter</th>
+                          <th data-i18n="screening.qaStatusCol">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="left-qa-params-tbody"></tbody>
+                    </table>
+                  </div>
+                  <div id="left-qa-issues-box" class="callout callout-warn" hidden></div>
+                  <div id="left-recapture-screen" class="recapture-screen" hidden>
+                    <div class="recapture-head">
+                      <strong data-i18n="screening.recaptureHeading">RECAPTURE REQUIRED — AI ANALYSIS BLOCKED</strong>
+                      <span id="left-attempt-badge" class="qa-badge qa-unsuitable">Attempt 1 / 2</span>
+                    </div>
+                    <p id="left-recapture-detail" class="small-note"></p>
+                    <div id="left-recapture-instructions" class="recapture-steps"></div>
+                    <button type="button" id="left-gate-retake-btn" class="btn btn-primary btn-sm" data-i18n="screening.retakeLeft">Retake Left Eye Image</button>
+                  </div>
+                  <div id="left-human-review-box" class="callout callout-danger" hidden>
+                    <strong data-i18n="screening.humanReviewTitle">Human Assessment Required (2 Unsuitable Captures)</strong>
+                    <p class="callout-sub" data-i18n="screening.humanReviewLeftDesc">Automatic retry attempts stopped for Left Eye (OS). Patient metadata and any valid fellow eye remain preserved. Use the Authorised Operator Review panel below to record a disposition — never automatically marked as No DR.</p>
+                  </div>
+                  <div id="left-qa-actions-row" class="qa-retake-bar" hidden>
+                    <button type="button" id="left-retake-btn" class="btn btn-warning btn-sm" data-i18n="screening.retakeLeft">Retake Left Eye Image</button>
+                    <span class="muted small-note" data-i18n="screening.retakeLeftNote">Replaces OS only; Right Eye &amp; patient details remain preserved.</span>
+                  </div>
+                  <p class="qa-disclaimer" data-i18n="screening.qaDisclaimer">Technical image-quality checks only — not a clinical assessment of retinal gradability.</p>
+                </div>
+              </article>
+            </div>
+
+            <!-- RIGHT EYE (OD) -->
+            <div class="eye-column">
+              <article class="card eye-upload-card eye-od">
+                <div class="eye-card-header">
+                  <div>
+                    <span class="eye-tag eye-tag-od" data-i18n="screening.rightTag">RIGHT EYE (OD)</span>
+                    <h2 data-i18n="screening.rightTitle">Oculus Dexter Upload</h2>
+                  </div>
+                  <span id="right-upload-status" class="chip" data-i18n="screening.awaitingImage">Awaiting Image</span>
+                </div>
+
+                <div
+                  id="right-drop-zone"
+                  class="drop-zone"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Upload Right Eye (OD) retinal fundus image"
+                >
+                  <input id="right-file-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden />
+                  <div class="drop-zone-content" id="right-drop-placeholder">
+                    <div class="upload-icon" aria-hidden="true">↑</div>
+                    <p class="drop-title" data-i18n="screening.dropRight">Drop Right Eye (OD) retinal image</p>
+                    <p class="muted" data-i18n="screening.dropHint">JPG, JPEG, PNG · max 15 MB</p>
+                    <button type="button" id="right-browse-btn" class="btn btn-secondary" data-i18n="screening.browseRight">Browse Right Eye</button>
+                  </div>
+                  <div class="preview-wrapper" id="right-preview-wrapper" hidden>
+                    <div class="preview-viewport" id="right-preview-viewport">
+                      <img id="right-image-preview" alt="Right Eye (OD) retinal fundus preview" />
+                    </div>
+                    <div class="preview-meta">
+                      <span id="right-file-name" class="file-name"></span>
+                      <span id="right-file-info" class="muted"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="viewer-toolbar" id="right-viewer-controls" hidden>
+                  <div class="viewer-btn-group">
+                    <button type="button" id="right-zoom-out" class="btn btn-secondary btn-xs" title="Zoom out">−</button>
+                    <span id="right-zoom-label" class="zoom-readout">100%</span>
+                    <button type="button" id="right-zoom-in" class="btn btn-secondary btn-xs" title="Zoom in">+</button>
+                    <button type="button" id="right-rotate-left" class="btn btn-secondary btn-xs" title="Rotate 90° left">↺ 90°</button>
+                    <button type="button" id="right-rotate-right" class="btn btn-secondary btn-xs" title="Rotate 90° right">↻ 90°</button>
+                    <button type="button" id="right-fullscreen-btn" class="btn btn-secondary btn-xs" title="Full-screen preview" data-i18n="screening.fullscreen">⤢ Fullscreen</button>
+                  </div>
+                  <div class="viewer-btn-group">
+                    <button type="button" id="right-replace-only-btn" class="btn btn-secondary btn-xs" data-i18n="screening.replace">Replace</button>
+                    <button type="button" id="right-replace-btn" class="btn btn-secondary btn-xs" hidden data-i18n="screening.remove">Remove</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Smart Image-Quality Assistant (Right Eye OD) -->
+              <article class="card qa-assistant-card" id="right-qa-assistant" aria-live="polite">
+                <div class="qa-assistant-head">
+                  <div>
+                    <p class="eyebrow" data-i18n="screening.qaEyebrow">SMART IMAGE-QUALITY ASSISTANT</p>
+                    <h3 data-i18n="screening.rightQaTitle">RIGHT EYE — IMAGE QUALITY</h3>
+                  </div>
+                  <span id="right-qa-badge" class="qa-badge qa-neutral" data-i18n="screening.notUploaded">Not Uploaded</span>
+                </div>
+                <p id="right-qa-summary" class="muted small-note" data-i18n="screening.qaSummaryRight">
+                  Upload a Right Eye (OD) fundus image to run automated blur, brightness, contrast, field-of-view, and validity checks.
+                </p>
+                <div id="right-qa-body" hidden>
+                  <div class="table-wrap">
+                    <table class="metrics-table qa-param-table">
+                      <thead>
+                        <tr>
+                          <th data-i18n="screening.qaParamCol">Quality Parameter</th>
+                          <th data-i18n="screening.qaStatusCol">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="right-qa-params-tbody"></tbody>
+                    </table>
+                  </div>
+                  <div id="right-qa-issues-box" class="callout callout-warn" hidden></div>
+                  <div id="right-recapture-screen" class="recapture-screen" hidden>
+                    <div class="recapture-head">
+                      <strong data-i18n="screening.recaptureHeading">RECAPTURE REQUIRED — AI ANALYSIS BLOCKED</strong>
+                      <span id="right-attempt-badge" class="qa-badge qa-unsuitable">Attempt 1 / 2</span>
+                    </div>
+                    <p id="right-recapture-detail" class="small-note"></p>
+                    <div id="right-recapture-instructions" class="recapture-steps"></div>
+                    <button type="button" id="right-gate-retake-btn" class="btn btn-primary btn-sm" data-i18n="screening.retakeRight">Retake Right Eye Image</button>
+                  </div>
+                  <div id="right-human-review-box" class="callout callout-danger" hidden>
+                    <strong data-i18n="screening.humanReviewTitle">Human Assessment Required (2 Unsuitable Captures)</strong>
+                    <p class="callout-sub" data-i18n="screening.humanReviewRightDesc">Automatic retry attempts stopped for Right Eye (OD). Patient metadata and any valid fellow eye remain preserved. Use the Authorised Operator Review panel below to record a disposition — never automatically marked as No DR.</p>
+                  </div>
+                  <div id="right-qa-actions-row" class="qa-retake-bar" hidden>
+                    <button type="button" id="right-retake-btn" class="btn btn-warning btn-sm" data-i18n="screening.retakeRight">Retake Right Eye Image</button>
+                    <span class="muted small-note" data-i18n="screening.retakeRightNote">Replaces OD only; Left Eye &amp; patient details remain preserved.</span>
+                  </div>
+                  <p class="qa-disclaimer" data-i18n="screening.qaDisclaimer">Technical image-quality checks only — not a clinical assessment of retinal gradability.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Bilateral Technical Quality Comparison Card -->
+          <article class="card" id="bilateral-qa-summary-card" hidden>
+            <div class="card-head-row">
+              <div>
+                <p class="eyebrow" data-i18n="screening.bilateralQaEyebrow">BILATERAL READINESS CHECK</p>
+                <h2 data-i18n="screening.bilateralQaTitle">Bilateral Technical Image-Quality Comparison</h2>
+              </div>
+              <span class="chip" data-i18n="screening.bilateralQaChip">Independent Eye Heuristic Metrics</span>
+            </div>
+            <div class="table-wrap">
+              <table class="metrics-table comparison-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="screening.eyeCol">Eye</th>
+                    <th data-i18n="screening.techQaCol">Technical Quality</th>
+                    <th data-i18n="screening.warningsCol">Individual Warnings</th>
+                    <th data-i18n="screening.readinessCol">Analysis Readiness</th>
+                  </tr>
+                </thead>
+                <tbody id="bilateral-qa-comp-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Authorised Operator Review Card (shown when either eye reaches 2 unsuitable captures) -->
+          <article class="card callout-border-danger" id="operator-review-card" hidden>
+            <div class="card-head-row">
+              <div>
+                <p class="eyebrow" data-i18n="screening.opEyebrow">REPEATED FAILURE ESCALATION · HUMAN ASSESSMENT REQUIRED</p>
+                <h2 data-i18n="screening.opTitle">Authorised Operator Review Outcome</h2>
+              </div>
+              <span class="qa-badge qa-unsuitable" data-i18n="screening.opBadge">Auto-Retry Stopped</span>
+            </div>
+            <p class="muted small-note" data-i18n="screening.opDesc">
+              After two unsuitable captures on the affected eye, automatic retries halt while preserving patient metadata. Record an authorised operator review outcome below (patient will NOT be marked as No DR).
+            </p>
+            <div class="patient-form-grid">
+              <label class="form-field">
+                <span data-i18n="screening.opIdLabel">Authorised Operator ID / Name</span>
+                <input type="text" id="operator-id-input" data-i18n-placeholder="screening.opIdPlaceholder" placeholder="e.g. OP-104 / Technician Name" maxlength="80" />
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.opOutcomeLabel">Recorded Assessment Outcome</span>
+                <select id="operator-outcome-select">
+                  <option value="Human Assessment Required — Referred to Ophthalmologist" data-i18n="screening.opOutcome1">Human Assessment Required — Referred to Ophthalmologist</option>
+                  <option value="Unsuitable Imaging — Reschedule Photography" data-i18n="screening.opOutcome2">Unsuitable Imaging — Reschedule Photography</option>
+                  <option value="Media Opacity Suspected — Dilated Clinical Exam" data-i18n="screening.opOutcome3">Media Opacity Suspected — Dilated Clinical Exam</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span data-i18n="screening.opNotesLabel">Operator Review Notes</span>
+                <input type="text" id="operator-notes-input" data-i18n-placeholder="screening.opNotesPlaceholder" placeholder="Reason for recapture limit or referral note" maxlength="200" />
+              </label>
+            </div>
+            <div class="reports-btn-row">
+              <button type="button" id="operator-review-submit-btn" class="btn btn-primary" data-i18n="screening.opSubmitBtn">Record Operator Review Outcome</button>
+              <span id="operator-review-status" class="muted small-note"></span>
+            </div>
+          </article>
+
+          <!-- Screening Submit Bar -->
+          <div class="card submit-bar">
+            <div>
+              <strong id="upload-mode-summary" data-i18n="screening.submitDefault">Select Left Eye (OS), Right Eye (OD), or both to run screening.</strong>
+              <p id="upload-qa-subnote" class="muted small-note" data-i18n="screening.submitSubnote">Uploaded images are processed in temporary storage and deleted immediately after analysis.</p>
+            </div>
+            <div class="submit-actions">
+              <button type="button" id="save-offline-btn" class="btn btn-secondary btn-lg" disabled data-i18n="screening.saveOfflineBtn">
+                Save Screening Offline
+              </button>
+              <button type="button" id="predict-btn" class="btn btn-primary btn-lg" disabled>
+                <span id="predict-btn-label" data-i18n="screening.runBtnLabel">Run Bilateral AI Screening</span>
+                <span id="predict-spinner" class="spinner" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- BILATERAL SCREENING RESULTS DASHBOARD -->
+          <section id="bilateral-results" class="bilateral-results" aria-live="polite" hidden>
+            <div class="card results-summary-banner">
+              <div class="results-banner-top">
+                <div>
+                  <p class="eyebrow" data-i18n="screening.resultsEyebrow">SCREENING COMPLETE · INDEPENDENT EYE ASSESSMENT</p>
+                  <h2>
+                    <span data-i18n="screening.overallStatusPrefix">Overall Status:</span> <span id="res-overall-badge" class="qa-badge">—</span>
+                  </h2>
+                  <p id="res-patient-meta" class="muted small-note">—</p>
+                </div>
+                <div class="result-actions">
+                  <button type="button" id="download-pdf-btn" class="btn btn-primary" data-i18n="screening.downloadPdfBtn">Download Bilateral PDF Report</button>
+                  <button type="button" id="upload-another-btn" class="btn btn-secondary" data-i18n="screening.startNewBtn">Start New Screening</button>
+                </div>
+              </div>
+              <div class="callout callout-danger">
+                <strong data-i18n="screening.medicalWarningTitle">AI screening output only – NOT a medical diagnosis.</strong>
+                <span class="callout-sub" data-i18n="screening.medicalWarningSub">Left Eye (OS) and Right Eye (OD) predictions are independent research outputs. Always consult a qualified ophthalmologist regardless of score.</span>
+              </div>
+            </div>
+
+            <!-- Eye Comparison Table -->
+            <article class="card comparison-card">
+              <div class="card-head-row">
+                <h2 data-i18n="screening.comparisonTitle">Bilateral Eye-Wise Comparison</h2>
+                <span id="res-screening-ref" class="chip">—</span>
+              </div>
+              <div class="table-wrap">
+                <table class="metrics-table comparison-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="table.parameter">Parameter</th>
+                      <th data-i18n="table.leftEye">Left Eye (OS)</th>
+                      <th data-i18n="table.rightEye">Right Eye (OD)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bilateral-comparison-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Independent Side-by-Side Eye Result Panels -->
+            <div class="bilateral-results-grid" id="dr-screening-panel">
+              <div id="left-eye-result-mount" class="eye-result-column"></div>
+              <div id="right-eye-result-mount" class="eye-result-column"></div>
+            </div>
+
+            <!-- Patient Screening Timeline (real matching DB records) -->
+            <article class="card" id="patient-timeline-card" hidden>
+              <div class="card-head-row">
+                <div>
+                  <p class="eyebrow" data-i18n="screening.timelineEyebrow">LONGITUDINAL RECORD TIMELINE</p>
+                  <h2 data-i18n="screening.timelineTitle">Patient Screening History</h2>
+                </div>
+                <span class="chip" data-i18n="screening.timelineChip">Verified DB Records</span>
+              </div>
+              <div id="patient-timeline-list" class="timeline-list"></div>
+            </article>
+          </section>
+        </section>
+
+        <!-- VIEW 3: SCREENING HISTORY -->
+        <section id="view-history" class="view" aria-labelledby="history-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="history-heading" data-i18n="history.title">Screening History</h1>
+              <p class="muted" data-i18n="history.subtitle">Search and review saved bilateral screening metadata records, offline capture queue items, and eye-wise quality statuses.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="history-sync-now-btn" class="btn btn-primary" data-i18n="dashboard.syncNowBtn">Sync Now</button>
+              <button type="button" id="history-refresh-btn" class="btn btn-secondary" data-i18n="history.refreshBtn">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Offline Screenings & Local Security Controls -->
+          <article class="card" id="history-offline-card">
+            <div class="card-head-row">
+              <div>
+                <h2 data-i18n="history.offlineTitle">Offline Screenings &amp; Local Sync Queue</h2>
+                <p class="muted small-note" data-i18n="history.offlineSubtitle">Locally captured records stored as Blobs in IndexedDB until uploaded and analyzed by the backend.</p>
+              </div>
+              <div class="toolbar-actions">
+                <label class="retention-inline">
+                  <span class="muted small-note" data-i18n="history.retentionLabel">Auto-delete synced local copies after (days):</span>
+                  <input type="number" id="retention-days-input" min="1" max="365" value="14" class="retention-input" />
+                </label>
+                <button type="button" id="prune-synced-btn" class="btn btn-secondary btn-sm" data-i18n="history.clearSyncedBtn">Delete Synced Local Copies</button>
+              </div>
+            </div>
+
+            <!-- Optional AES-GCM Vault Passphrase Bar -->
+            <div class="vault-bar">
+              <div class="vault-bar-info">
+                <strong data-i18n="history.encryptionTitle">Local Vault Encryption (Optional Passphrase)</strong>
+                <span id="vault-status-badge" class="chip">Device Storage Mode (Passphrase Lock Off)</span>
+              </div>
+              <div class="vault-bar-controls">
+                <input type="password" id="vault-passphrase-input" data-i18n-placeholder="history.encryptionPlaceholder" placeholder="Enter session passphrase (min 6 chars)" minlength="6" autocomplete="off" />
+                <button type="button" id="vault-unlock-btn" class="btn btn-secondary btn-sm" data-i18n="history.encryptionSetBtn">Set / Unlock Vault</button>
+                <button type="button" id="vault-disable-btn" class="btn btn-secondary btn-sm" hidden data-i18n="history.encryptionClearBtn">Disable Lock</button>
+              </div>
+            </div>
+            <p class="muted small-note" style="margin: 0.45rem 0 0.75rem;" data-i18n="history.encryptionManagedNote">
+              Browser Web Crypto AES-GCM encrypts patient metadata and retinal blobs locally in IndexedDB. On shared clinic terminals, also enforce OS screen lock and per-user accounts.
+            </p>
+
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="table.localId">Local ID</th>
+                    <th data-i18n="table.patient">Patient</th>
+                    <th data-i18n="table.eyesAttached">Eyes Attached</th>
+                    <th data-i18n="table.syncState">Sync Status</th>
+                    <th data-i18n="table.aiState">AI Analysis</th>
+                    <th data-i18n="table.updatedAt">Updated</th>
+                    <th data-i18n="table.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="offline-history-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="filter-bar filter-bar-extended">
+              <input type="text" id="history-search-input" data-i18n-placeholder="history.searchPlaceholder" placeholder="Search Record ID, Screening ID, or Name…" />
+              <input type="date" id="history-date-from" aria-label="From date" />
+              <input type="date" id="history-date-to" aria-label="To date" />
+              <select id="history-status-filter" aria-label="Filter by overall status">
+                <option value="all" data-i18n="history.allOverall">All Overall Statuses</option>
+                <option value="Review Required" data-i18n="history.reviewRequired">Review Required</option>
+                <option value="Awaiting" data-i18n="history.awaitingReview">Awaiting Clinical Review</option>
+                <option value="Partial" data-i18n="history.incompletePartial">Incomplete / Partial</option>
+                <option value="Completed" data-i18n="history.completedNoDr">Completed (No DR)</option>
+              </select>
+              <select id="history-left-filter" aria-label="Filter by Left Eye status">
+                <option value="all" data-i18n="history.allLeft">All Left (OS)</option>
+                <option value="DR detected" data-i18n="history.osDr">OS: DR detected</option>
+                <option value="Uncertain" data-i18n="history.osUncertain">OS: Uncertain</option>
+                <option value="No DR detected" data-i18n="history.osNoDr">OS: No DR detected</option>
+                <option value="Not Provided" data-i18n="history.osNotProv">OS: Not Provided</option>
+              </select>
+              <select id="history-right-filter" aria-label="Filter by Right Eye status">
+                <option value="all" data-i18n="history.allRight">All Right (OD)</option>
+                <option value="DR detected" data-i18n="history.odDr">OD: DR detected</option>
+                <option value="Uncertain" data-i18n="history.odUncertain">OD: Uncertain</option>
+                <option value="No DR detected" data-i18n="history.odNoDr">OD: No DR detected</option>
+                <option value="Not Provided" data-i18n="history.odNotProv">OD: Not Provided</option>
+              </select>
+              <button type="button" id="history-filter-clear" class="btn btn-secondary" data-i18n="history.resetFilters">Reset</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="table.recordId">Record ID</th>
+                    <th data-i18n="table.patient">Patient</th>
+                    <th data-i18n="table.screeningDate">Screening Date</th>
+                    <th data-i18n="table.leftEye">Left Eye (OS)</th>
+                    <th data-i18n="table.rightEye">Right Eye (OD)</th>
+                    <th data-i18n="table.qualityPair">Quality (OS / OD)</th>
+                    <th data-i18n="table.overallStatus">Overall Status</th>
+                    <th data-i18n="table.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: REPORTS -->
+        <section id="view-reports" class="view" aria-labelledby="reports-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="reports-heading" data-i18n="reports.title">Bilateral Clinical Screening Reports</h1>
+              <p class="muted" data-i18n="reports.subtitle">Preview and download A4 PDF screening reports containing independent Left &amp; Right eye outputs, Grad-CAM overlays, technical quality checks, and disclaimers.</p>
+            </div>
+          </div>
+
+          <div class="section-grid">
+            <article class="card">
+              <h2 data-i18n="reports.contentsTitle">Bilateral PDF Report Contents</h2>
+              <ul class="bullet-list">
+                <li data-i18n="reports.item1">Patient / Record Identifier, Screening Date &amp; Notes</li>
+                <li data-i18n="reports.item2">Side-by-Side Eye Comparison Table (OS vs OD)</li>
+                <li data-i18n="reports.item3">Left Eye (OS) Original Image, 5-Class Probabilities &amp; Grad-CAM Overlay</li>
+                <li data-i18n="reports.item4">Right Eye (OD) Original Image, 5-Class Probabilities &amp; Grad-CAM Overlay</li>
+                <li data-i18n="reports.item5">Full 5-Parameter Technical Image Quality Table &amp; Retake Guidance per Eye</li>
+                <li data-i18n="reports.item6">Explicit Not Provided / Error notice &amp; Clinical Disclaimers</li>
+              </ul>
+            </article>
+            <article class="card">
+              <h2 data-i18n="reports.previewTitle">Current Session Report Preview</h2>
+              <p id="reports-active-status" class="muted" data-i18n="reports.noActiveSession">No active bilateral session loaded yet. Run a screening or select one from the list below.</p>
+              <div id="reports-active-preview" class="metric-box" hidden></div>
+              <div class="reports-btn-row">
+                <label class="retention-inline">
+                  <span class="muted small-note" data-i18n="reports.reportLangLabel">PDF Report Language:</span>
+                  <select id="report-language-select">
+                    <option value="en">English (EN)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  </select>
+                </label>
+                <button type="button" id="reports-export-active-btn" class="btn btn-primary" disabled data-i18n="reports.downloadActiveBtn">
+                  Download Active Bilateral PDF
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <h2 data-i18n="reports.savedTitle">Saved Screening Records Ready for PDF Export</h2>
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="table.screeningId">Screening ID</th>
+                    <th data-i18n="table.recordId">Record ID</th>
+                    <th data-i18n="table.date">Date</th>
+                    <th data-i18n="table.leftEye">Left Eye (OS)</th>
+                    <th data-i18n="table.rightEye">Right Eye (OD)</th>
+                    <th data-i18n="table.qualityPair">Quality (OS / OD)</th>
+                    <th data-i18n="table.export">Export</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span data-i18n="app.footerLeft">NetraRakshak AI · Bilateral Retinal Screening Research Prototype</span>
+        <span data-i18n="app.footerRight">AI screening output only – NOT a medical diagnosis.</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Pre-Analysis Confirmation Modal -->
+  <div id="confirm-screening-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-card modal-confirm">
+      <div class="modal-head">
+        <h2 id="confirm-modal-title" data-i18n="screening.confirmTitle">Confirm Bilateral AI Screening</h2>
+        <button type="button" id="confirm-modal-close" class="icon-btn" aria-label="Close confirmation dialog">✕</button>
+      </div>
+      <div id="confirm-modal-body" class="modal-body"></div>
+      <div class="modal-actions">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-secondary" data-i18n="screening.confirmCancel">Review Images</button>
+        <button type="button" id="confirm-modal-proceed" class="btn btn-primary" data-i18n="screening.confirmProceed">Confirm &amp; Run AI Screening</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Retinal & Grad-CAM Lightbox Modal -->
+  <div id="image-lightbox-modal" class="modal-backdrop modal-dark" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="modal-card modal-lightbox">
+      <div class="modal-head">
+        <div>
+          <h2 id="lightbox-title" data-i18n="screening.lightboxTitle">Retinal Image Viewer</h2>
+          <p id="lightbox-subtitle" class="muted small-note"></p>
+        </div>
+        <div class="viewer-btn-group">
+          <button type="button" id="lightbox-zoom-out" class="btn btn-secondary btn-sm">−</button>
+          <span id="lightbox-zoom-label" class="zoom-readout">100%</span>
+          <button type="button" id="lightbox-zoom-in" class="btn btn-secondary btn-sm">+</button>
+          <button type="button" id="lightbox-zoom-reset" class="btn btn-secondary btn-sm" data-i18n="screening.lightboxReset">Reset</button>
+          <button type="button" id="lightbox-close" class="icon-btn" aria-label="Close full-screen viewer">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-image" alt="Full-screen retinal inspection" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/i18n/index.js"></script>
+  <script src="/static/js/native_bridge.js"></script>
+  <script src="/static/js/offline_db.js"></script>
+  <script src="/static/js/sync_manager.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
