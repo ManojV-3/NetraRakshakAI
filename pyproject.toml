@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "src.netrarakshak.web.app:app"
